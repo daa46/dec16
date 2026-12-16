@@ -1,10 +1,10 @@
-# Image Denoising — Denali Archer
+# Image Denoising: Denali Archer
 
-CSCI E-89 Topic 72. The project compares a residual convolutional autoencoder, validation-tuned Gaussian blur, and untouched noisy input on CIFAR-10. The submitted notebook is executed from saved outputs; `experiment.py` reproduces training.
+CSCI E-89 Topic 72. I compared a small image denoising network with Gaussian blur and the unchanged noisy image on CIFAR-10. The notebook shows the results from my completed run. `experiment.py` contains the full training code.
 
 ## Offline demo from the ZIP (no CIFAR-10 required)
 
-Create a Python 3.10 environment, install `requirements.txt`, and run `python experiment.py demo` in the extracted project directory. This loads `outputs/best_weights.pt` and `samples/clean_sample.npy`, checks all methods against `outputs/demo_expected.npz`, and writes `demo.png`. No paths need editing.
+Create a Python 3.10 environment, install `requirements.txt`, and run `python experiment.py demo` in the extracted project folder. It loads the saved model and sample image, checks the results against `outputs/demo_expected.npz`, and writes `demo.png`. You do not need to edit any paths.
 
 ## Full experiment
 
@@ -14,13 +14,13 @@ Run: `python experiment.py run --train-count 20000 --val-count 2000 --test-count
 
 To regenerate the separate salt-and-pepper experiment after training, run `python generalization.py`. Both models use the same held-out subset. The network weights and blur setting stay fixed.
 
-The `data/` directory is deliberately excluded from the ZIP. Config, history, summary, paired intervals, per-image scores, weights, sample and figures are included. Exploratory pilot summaries and settings are under `outputs/exploratory/`; those first 2,000 selected official-test images are disjoint from the final held-out 2,000. Python, PyTorch, torchvision and Jupyter are used. Tested environment details are in `outputs/config.json`. The code was developed with AI assistance (OpenAI Codex) under student review.
+The full dataset is too large for the ZIP, so I included a small sample, the saved model, scores, settings and figures. The pilot run settings and scores are in `outputs/exploratory/`. I used different test images for those pilots and the final evaluation. My tested software versions are in `outputs/config.json`. I used OpenAI Codex to help with the code and analysis, and I reviewed the result.
 
-With the full CIFAR-10 archive extracted, `python verify_results.py` independently recomputes selected saved metrics and checks split separation. Its verified result is saved in `outputs/verification.json`.
+With the full CIFAR-10 data in place, run `python verify_results.py` to check saved scores and confirm the pilot and final test images do not overlap. The result is in `outputs/verification.json`.
 
 ## Video links
 
-- Short presentation — [SHORT_YOUTUBE_URL]
-- Full walkthrough — [LONG_YOUTUBE_URL]
+- Short presentation: [SHORT_YOUTUBE_URL]
+- Full walkthrough: [LONG_YOUTUBE_URL]
 
 The package is a draft until both video links are replaced. To update them without retraining, run `python build_submission.py --short-url ACTUAL_SHORT_URL --long-url ACTUAL_LONG_URL` from the project root.

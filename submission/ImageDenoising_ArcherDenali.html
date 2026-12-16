@@ -7796,29 +7796,29 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=690f7ed3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b8e807f4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="Image-Denoising:-Restore-Noisy-Images">Image Denoising: Restore Noisy Images<a class="anchor-link" href="#Image-Denoising:-Restore-Noisy-Images">¶</a></h1><p><strong>Denali Archer · CSCI E-89 Deep Learning · Fall 2026 · Topic 72</strong></p>
-<p>This executed tutorial reads one completed CPU experiment. The full training command appears below; <strong>the notebook execution displays and verifies saved outputs, it does not retrain</strong>. All numbers and plots come from <code>outputs/</code>. Source data: <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a>, 32×32 RGB images.</p>
+<p>This notebook shows my completed CPU experiment. It reads saved results and checks the demo; <strong>running this notebook does not retrain the model</strong>. The training code is in <code>experiment.py</code>, and the full command is below. The images come from <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a>.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7b95141b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b91027bc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1.-Reproduction-and-question">1. Reproduction and question<a class="anchor-link" href="#1.-Reproduction-and-question">¶</a></h2><p>How much does a small convolutional autoencoder improve on leaving an image noisy or applying Gaussian smoothing, and how does that change with noise severity? Gaussian noise SDs are 0.05, 0.10 and 0.20 after scaling pixels to [0, 1]. For a fresh run, install the pinned requirements in a Python 3.10 environment, download the <a href="https://www.cs.toronto.edu/~kriz/cifar.html">official CIFAR-10 Python archive</a> into <code>data/</code>, verify MD5 <code>c58f30108f718f92721af3b95e74349a</code>, extract it there, then run the printed command from the extracted ZIP root. The experiment downloads no data automatically. Earlier exploratory models were scored on a different 2,000-image subset of the official test split; the final subset below is disjoint and was held out from checkpoint and blur selection. This notebook runs offline from the saved final results included in the ZIP.</p>
+<h2 id="1.-Question-and-how-to-rerun-it">1. Question and how to rerun it<a class="anchor-link" href="#1.-Question-and-how-to-rerun-it">¶</a></h2><p>Can a small network clean up noisy images better than leaving them alone or using Gaussian blur? I tried Gaussian noise at SD 0.05, 0.10 and 0.20 after scaling pixels to [0, 1]. To rerun the full experiment, install <code>requirements.txt</code> with Python 3.10, download the <a href="https://www.cs.toronto.edu/~kriz/cifar.html">official CIFAR-10 Python archive</a> into <code>data/</code>, check its MD5 (<code>c58f30108f718f92721af3b95e74349a</code>), extract it there, and run the command printed below. The code does not download data for you. Earlier pilot runs used different test images; I kept the final test set separate. This notebook can run offline from the saved results in the ZIP.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f5f16ac3">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=73db02da">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7864,17 +7864,17 @@ Then run: python generalization.py and python verify_results.py
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=47e431e6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=706e29bd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="2.-Data-and-split">2. Data and split<a class="anchor-link" href="#2.-Data-and-split">¶</a></h2><p>CIFAR-10 has 50,000 training and 10,000 test images. A seeded permutation of the training split reserves validation images; a second seeded permutation selects the official test subset. The split rule and counts are saved in <code>outputs/config.json</code>. Labels are not inputs to the model. Training creates new Gaussian noise each batch; validation and test use fixed noise per severity. Every method receives the same corrupted tensor at a given severity.</p>
+<h2 id="2.-Data-and-split">2. Data and split<a class="anchor-link" href="#2.-Data-and-split">¶</a></h2><p>CIFAR-10 has 50,000 training and 10,000 test images. I used a fixed random seed to choose training, validation and final test images. The exact rule and counts are in <code>outputs/config.json</code>. I did not use the class labels. Training got fresh noise in each batch; validation and testing used fixed noise. At each noise level, every method got the same noisy image.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6ea98e61">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cf6a47a4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7904,17 +7904,17 @@ Blur grid: [0.4, 0.7, 1.0, 1.3]
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2ca3ba00">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b678ac7f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="3.-Network-and-training">3. Network and training<a class="anchor-link" href="#3.-Network-and-training">¶</a></h2><p>The encoder maps <strong>3×32×32 → 24×32×32 → 48×16×16 → 64×8×8</strong>. The decoder upsamples through <strong>48×16×16 → 24×32×32</strong> to a 3-channel correction. Learned skip features at 16×16 and 32×32 preserve detail; a residual shortcut adds the noisy input before clipping to [0, 1]. The 8×8 bottleneck supplies broader context. No clean image or label is given as input. The complete original implementation is in <code>experiment.py</code>. We minimize RGB MSE with Adam at learning rate 0.001 and save the lowest validation-loss checkpoint. Course Lecture 13 introduces denoising autoencoders (slides 40–42); my HW06 Problem 5 used dropout corruption on grayscale MNIST. This project implements a separate RGB model and Gaussian-noise experiment; it does not reuse the HW06 model or results.</p>
+<h2 id="3.-Network-and-training">3. Network and training<a class="anchor-link" href="#3.-Network-and-training">¶</a></h2><p>The encoder changes a <strong>3×32×32</strong> image into <strong>24×32×32</strong>, <strong>48×16×16</strong>, then <strong>64×8×8</strong> features. The decoder brings it back to image size and predicts a correction. Shortcuts carry detail around the smaller middle layer, and the noisy input is added back before the result is clipped to [0, 1]. The network sees no clean image or class label at test time. The full code is in <code>experiment.py</code>. I trained with RGB mean squared error and Adam at learning rate 0.001, then saved the model from the best validation epoch. Lecture 13 introduces denoising autoencoders (slides 40 to 42). My HW06 used a different grayscale MNIST model; I did not reuse its model or results here.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=07b363c3">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ba9c43c6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7982,7 +7982,7 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=902a1d5d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=97d3cd89">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8009,17 +8009,17 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=55c3a954">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0ceaace0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-Blur-selection">4. Blur selection<a class="anchor-link" href="#4.-Blur-selection">¶</a></h2><p>Gaussian smoothing is a distinct method: its kernel width is <strong>not</strong> the injected noise SD. We choose one width per known severity from a small grid, using validation PSNR only. This gives blur a fair tuned baseline. The autoencoder is one model trained across all three severities and receives no explicit severity label.</p>
+<h2 id="4.-Choosing-the-blur-setting">4. Choosing the blur setting<a class="anchor-link" href="#4.-Choosing-the-blur-setting">¶</a></h2><p>The blur width controls how much smoothing we apply; it is different from the amount of noise I added. I tried a small set of widths and picked the best one for each known noise level using validation images only. I trained one network across all three noise levels without giving it a noise-level label.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1882a4a5">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8238e6f1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8101,17 +8101,17 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a0def394">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1f11a937">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="5.-Held-out-evaluation">5. Held-out evaluation<a class="anchor-link" href="#5.-Held-out-evaluation">¶</a></h2><p>Each image yields RGB MSE (lower is better), PSNR in dB (higher) and SSIM (higher). PSNR is computed from each image's MSE before averaging. SSIM uses <code>data_range=1</code> and <code>channel_axis=-1</code>. <code>skimage.metrics</code> supplies SSIM; a manual PSNR calculation was checked against <code>skimage.metrics.peak_signal_noise_ratio</code>. Paired differences compare the <em>same test image and noisy input</em> after blur and autoencoder. Bootstrap intervals resample image IDs within each severity; they are descriptive, not proof of population-wide superiority.</p>
+<h2 id="5.-Test-results">5. Test results<a class="anchor-link" href="#5.-Test-results">¶</a></h2><p>I measured MSE (lower is better), PSNR in dB (higher) and SSIM (higher) for each image. I calculated PSNR per image before averaging it, and checked my formula against scikit-image. For SSIM, I used <code>data_range=1</code> and the RGB channel axis. Each model-versus-blur difference compares the <em>same noisy test image</em>. The 95% intervals come from resampling test image IDs. They describe this test set, not every possible photo.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ff2f1615">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=471d6ff0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8316,7 +8316,7 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ab56fa67">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=dfcab707">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8343,17 +8343,17 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=51a2f19f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=55dc10d7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="6.-Visual-evidence-and-smallest-gain">6. Visual evidence and smallest gain<a class="anchor-link" href="#6.-Visual-evidence-and-smallest-gain">¶</a></h2><p>The top row is the image with autoencoder-versus-blur PSNR difference nearest the test median at SD 0.10; the bottom row has the smallest, still positive difference. IDs are official CIFAR-10 test indices. Each row uses the same clean target and noisy input. Smoothing removes texture along with noise; the autoencoder can also soften fine detail. PSNR and SSIM cannot decide whether a recovered detail is semantically faithful, and 32×32 images limit visual interpretation.</p>
+<h2 id="6.-Look-at-the-images">6. Look at the images<a class="anchor-link" href="#6.-Look-at-the-images">¶</a></h2><p>At SD 0.10, the top row is near the middle of the model-versus-blur results. The bottom row has the model's smallest gain. The labels give the official CIFAR-10 test IDs. Each row starts with the same clean and noisy image. Blur can smooth away texture, and the network can soften fine detail too. The scores help, but these tiny images are worth looking at directly.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=917689f3">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f221a115">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8380,17 +8380,17 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=379911ea">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ba835648">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="7.-Separate-generalization-test">7. Separate generalization test<a class="anchor-link" href="#7.-Separate-generalization-test">¶</a></h2><p>After finishing the Gaussian comparison, I froze the weights and independently assigned each RGB pixel location a 5% probability of black and a 5% probability of white. Neither the model nor blur was retrained or retuned; blur uses the validation-selected width for Gaussian SD 0.10. This is a distinct corruption and is not part of the Gaussian result table.</p>
+<h2 id="7.-A-different-kind-of-noise">7. A different kind of noise<a class="anchor-link" href="#7.-A-different-kind-of-noise">¶</a></h2><p>After finishing the Gaussian test, I gave each pixel a 5% chance of turning black and a 5% chance of turning white across all color channels. I kept the model and blur setting fixed; blur uses the width chosen for Gaussian SD 0.10. These salt-and-pepper results are separate from the Gaussian results.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=99c348c7">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d46a24d1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8479,17 +8479,17 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3748de36">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2d272f89">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="8.-Offline-demo">8. Offline demo<a class="anchor-link" href="#8.-Offline-demo">¶</a></h2><p>The ZIP includes one small clean held-out sample and the best weights. This cell adds exactly the saved fixed noise, runs both methods, and asserts that all four arrays match the original run within numerical tolerance. It needs no CIFAR download or training.</p>
+<h2 id="8.-Offline-demo">8. Offline demo<a class="anchor-link" href="#8.-Offline-demo">¶</a></h2><p>The ZIP includes a saved model and one clean test image. This cell adds fixed noise, runs blur and the network, and checks all four images against my saved run. It needs no dataset download or retraining.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ea102026">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9dc4b486">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8547,14 +8547,14 @@ Smoke test: {'batch_seconds': 0.12950836395611987, 'finite': True, 'loss': 0.010
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=04e0678e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aa29b6a2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="9.-Interpretation,-limits-and-references">9. Interpretation, limits and references<a class="anchor-link" href="#9.-Interpretation,-limits-and-references">¶</a></h2><p>This comparison is limited to a fixed CIFAR-10 subset, synthetic corruption, one compact architecture, and one blur grid. Per-image scores and the selected smallest Gaussian gain are available in <code>outputs/per_image_scores.csv</code>. The network beat tuned blur on every scored Gaussian test image at all three severities, but the frozen network lost to blur on the separate salt-and-pepper test. The model was not tested on real camera noise or larger images. These findings should not be generalized to other corruptions without testing.</p>
-<p><strong>Sources:</strong> course Lecture 13, <em>Image Generation Models</em>, slides 40–42; Archer HW06 Problem 5 (prior course context, no model or results reused); <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10 dataset</a> and <a href="https://cave.cs.toronto.edu/kriz/learning-features-2009-TR.pdf">Krizhevsky (2009), <em>Learning Multiple Layers of Features from Tiny Images</em></a>; PyTorch and torchvision APIs; Wang et al., “Image quality assessment: from error visibility to structural similarity,” IEEE TIP 2004 (SSIM); scikit-image metric implementation. I used OpenAI Codex to assist with implementation and analysis.</p>
+<h2 id="9.-What-I-learned-and-what-comes-next">9. What I learned and what comes next<a class="anchor-link" href="#9.-What-I-learned-and-what-comes-next">¶</a></h2><p>The network beat tuned blur on every scored Gaussian test image at all three noise levels, but blur won the separate salt-and-pepper test. I used small CIFAR-10 images, synthetic noise, one network design and one set of blur settings. The per-image scores are in <code>outputs/per_image_scores.csv</code>. I would test real camera noise and larger images before making claims about real photos.</p>
+<p><strong>Sources:</strong> course Lecture 13, <em>Image Generation Models</em>, slides 40 to 42; my HW06 Problem 5 (course background, no model or results reused); <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10 dataset</a> and <a href="https://cave.cs.toronto.edu/kriz/learning-features-2009-TR.pdf">Krizhevsky (2009), <em>Learning Multiple Layers of Features from Tiny Images</em></a>; PyTorch and torchvision APIs; Wang et al., “Image quality assessment: from error visibility to structural similarity,” IEEE TIP 2004 (SSIM); scikit-image metrics. I used OpenAI Codex to help with the code and analysis.</p>
 <p><strong>Short video:</strong> [SHORT_YOUTUBE_URL]<br/>
 <strong>Long video:</strong> [LONG_YOUTUBE_URL]</p>
 </div>
