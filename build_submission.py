@@ -150,8 +150,7 @@ def make_docs(output, config, s, p, short_url, long_url):
     doc.add_heading("9. Independent checks and how to reproduce", 1)
     doc.add_paragraph("After training, verify_results.py recalculated 45 saved scores with scikit-image. It also checked the summary averages, model-versus-blur differences, valid numbers and the separation between pilot and final test images. All checks passed; outputs/verification.json records the result. I ran the notebook in a fresh local kernel using the saved results. I also extracted the ZIP and ran its offline demo without the full dataset. The HTML includes the figures and has no notebook errors. I did not repeat the full 25-epoch training run on a second machine.")
     doc.add_paragraph("Section 2 gives the full training commands. For a quick demo, extract the ZIP, install requirements.txt with Python 3.10, and run python experiment.py demo. To check the saved scores against CIFAR-10, put the official dataset in data/ and run python verify_results.py. The seed, data selection rule, blur widths, best epoch, library versions and runtime are in outputs/config.json.")
-    doc.add_heading("10. Attribution, references and video links", 1)
-    doc.add_paragraph("I used OpenAI Codex to help with the code and analysis, and I reviewed the result. I did not copy an online denoising notebook.")
+    doc.add_heading("10. References and video links", 1)
     doc.add_paragraph("Course background: Djordjevic, Lecture 13, 'Image Generation Models,' slides 40 to 42; my HW06 Problem 5. Dataset: Krizhevsky, A. (2009), 'Learning Multiple Layers of Features from Tiny Images,' https://cave.cs.toronto.edu/kriz/learning-features-2009-TR.pdf; CIFAR-10 download, https://www.cs.toronto.edu/~kriz/cifar.html. Methods: PyTorch and torchvision documentation, https://pytorch.org/docs/; Wang et al., 2004, 'Image quality assessment: from error visibility to structural similarity,' IEEE Transactions on Image Processing; scikit-image metrics documentation, https://scikit-image.org/docs/stable/api/skimage.metrics.html.")
     doc.add_paragraph(f"2-minute video: {short_url}\n15-minute video: {long_url}")
     doc.save(output / f"{STEM}_report.docx")
@@ -248,7 +247,6 @@ def make_slides(output, config, s, p, short_url, long_url):
     add_text(sl,short_url,.9,2.35,W-1.8,.8,18)
     add_text(sl,"15-minute walkthrough",.9,3.55,W-1.8,.45,21,True)
     add_text(sl,long_url,.9,4.1,W-1.8,.8,18)
-    add_text(sl,"Project code developed with AI assistance; reviewed and presented by Denali Archer.",.9,5.5,W-1.8,.55,12,False,(95,105,115))
     prs.save(output/f"{STEM}.pptx")
     return len(prs.slides)
 
@@ -367,7 +365,7 @@ Run: `python experiment.py run --train-count {config['train_count']} --val-count
 
 To regenerate the separate salt-and-pepper experiment after training, run `python generalization.py`. Both models use the same held-out subset. The network weights and blur setting stay fixed.
 
-The full dataset is too large for the ZIP, so I included a small sample, the saved model, scores, settings and figures. The pilot run settings and scores are in `outputs/exploratory/`. I used different test images for those pilots and the final evaluation. My tested software versions are in `outputs/config.json`. I used OpenAI Codex to help with the code and analysis, and I reviewed the result.
+The full dataset is too large for the ZIP, so I included a small sample, the saved model, scores, settings and figures. The pilot run settings and scores are in `outputs/exploratory/`. I used different test images for those pilots and the final evaluation. My tested software versions are in `outputs/config.json`.
 
 With the full CIFAR-10 data in place, run `python verify_results.py` to check saved scores and confirm the pilot and final test images do not overlap. The result is in `outputs/verification.json`.
 

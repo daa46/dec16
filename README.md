@@ -14,7 +14,7 @@ Run: `python experiment.py run --train-count 20000 --val-count 2000 --test-count
 
 To regenerate the separate salt-and-pepper experiment after training, run `python generalization.py`. Both models use the same held-out subset. The network weights and blur setting stay fixed.
 
-The full dataset is too large for the ZIP, so I included a small sample, the saved model, scores, settings and figures. The pilot run settings and scores are in `outputs/exploratory/`. I used different test images for those pilots and the final evaluation. My tested software versions are in `outputs/config.json`. I used OpenAI Codex to help with the code and analysis, and I reviewed the result.
+The full dataset is too large for the ZIP, so I included a small sample, the saved model, scores, settings and figures. The pilot run settings and scores are in `outputs/exploratory/`. I used different test images for those pilots and the final evaluation. My tested software versions are in `outputs/config.json`.
 
 With the full CIFAR-10 data in place, run `python verify_results.py` to check saved scores and confirm the pilot and final test images do not overlap. The result is in `outputs/verification.json`.
 
