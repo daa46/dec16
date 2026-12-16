@@ -9,6 +9,7 @@ import csv
 import json
 import shutil
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from docx import Document
@@ -28,6 +29,17 @@ STEM = "ImageDenoising_ArcherDenali"
 TITLE = "Image Denoising: Restore Noisy Images"
 NAME = "Denali Archer"
 NAVY, TEAL = RGBColor(20, 45, 69), RGBColor(3, 119, 134)
+
+
+def set_file_properties(file, title):
+    properties = file.core_properties
+    properties.author = NAME
+    properties.last_modified_by = NAME
+    properties.title = title
+    properties.comments = ""
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    properties.created = now
+    properties.modified = now
 
 
 def read_results():
@@ -99,9 +111,11 @@ def add_abstract(doc, config, s, p, short_url, long_url):
 def make_docs(output, config, s, p, short_url, long_url):
     with (ROOT / "outputs/salt_pepper_summary.csv").open() as f: salt = {r["method"]: r for r in csv.DictReader(f)}
     abstract = Document(); set_doc_style(abstract)
+    set_file_properties(abstract, TITLE + " - Abstract")
     add_abstract(abstract, config, s, p, short_url, long_url)
     abstract.save(output / f"{STEM}.docx")
     doc = Document(); set_doc_style(doc); add_page_number(doc)
+    set_file_properties(doc, TITLE + " - Report")
     add_abstract(doc, config, s, p, short_url, long_url)
     doc.add_page_break()
     doc.add_heading("Reproducible tutorial", 0)
@@ -175,6 +189,7 @@ def make_slides(output, config, s, p, short_url, long_url):
     if template is None:
         raise FileNotFoundError("Provide the course PowerPoint template or the committed presentation.")
     prs = Presentation(str(template))
+    set_file_properties(prs, TITLE + " - Presentation")
     # Preserve the title slide and rebuild the remaining slides from the saved data.
     for sid in list(prs.slides._sldIdLst)[1:]:
         prs.part.drop_rel(sid.rId); prs.slides._sldIdLst.remove(sid)
