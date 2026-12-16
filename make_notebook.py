@@ -31,7 +31,8 @@ history = pd.read_csv(ROOT/'outputs/history.csv')
 print('Device:',config['device'],'| Train/validation/test:',config['train_count'],config['val_count'],config['test_count'])
 print('Seed:',config['seed'],'| Epochs:',config['epochs'],'| Best epoch:',config['best_epoch'])
 print('Measured total seconds:',config['total_seconds'])
-print('Reproduce: python experiment.py run --train-count {train_count} --val-count {val_count} --test-count {test_count} --test-offset {test_offset} --epochs {epochs} --batch-size {batch_size} --threads {threads}'.format(**config))""")
+print('Reproduce: python experiment.py run --train-count {train_count} --val-count {val_count} --test-count {test_count} --test-offset {test_offset} --epochs {epochs} --batch-size {batch_size} --threads {threads}'.format(**config))
+print('Then run: python generalization.py and python verify_results.py')""")
     md("## 2. Data and split\nCIFAR-10 has 50,000 training and 10,000 test images. A seeded permutation of the training split reserves validation images; a second seeded permutation selects the official test subset. The split rule and counts are saved in `outputs/config.json`. Labels are not inputs to the model. Training creates new Gaussian noise each batch; validation and test use fixed noise per severity. Every method receives the same corrupted tensor at a given severity.")
     code("print(config['split_rule']); print('Noise SDs:',config['noise_sd']); print('Blur grid:',config['blur_grid'])")
     md("## 3. Network and training\nThe encoder maps **3×32×32 → 24×32×32 → 48×16×16 → 64×8×8**. The decoder upsamples through **48×16×16 → 24×32×32** to a 3-channel correction. Learned skip features at 16×16 and 32×32 preserve detail; a residual shortcut adds the noisy input before clipping to [0, 1]. The 8×8 bottleneck supplies broader context. No clean image or label is given as input. The complete original implementation is in `experiment.py`. We minimize RGB MSE with Adam at learning rate 0.001 and save the lowest validation-loss checkpoint. Course Lecture 13 introduces denoising autoencoders (slides 40–42); my HW06 Problem 5 used dropout corruption on grayscale MNIST. This project implements a separate RGB model and Gaussian-noise experiment; it does not reuse the HW06 model or results.")
@@ -49,7 +50,7 @@ print('Smoke test:', json.loads((ROOT/'outputs/smoke.json').read_text()))""")
     code("display(Image(data=(ROOT/'outputs/performance.png').read_bytes()))")
     md("## 6. Visual evidence and smallest gain\nThe top row is the image with autoencoder-versus-blur PSNR difference nearest the test median at SD 0.10; the bottom row has the smallest, still positive difference. IDs are official CIFAR-10 test indices. Each row uses the same clean target and noisy input. Smoothing removes texture along with noise; the autoencoder can also soften fine detail. PSNR and SSIM cannot decide whether a recovered detail is semantically faithful, and 32×32 images limit visual interpretation.")
     code("display(Image(data=(ROOT/'outputs/examples.png').read_bytes()))")
-    md("## 7. Separate generalization test\nAfter finishing the Gaussian comparison, I froze the weights and applied salt-and-pepper corruption to 10% of RGB pixel locations (5% black, 5% white). Neither the model nor blur was retrained or retuned; blur uses the validation-selected width for Gaussian SD 0.10. This is a distinct corruption and is not part of the Gaussian result table.")
+    md("## 7. Separate generalization test\nAfter finishing the Gaussian comparison, I froze the weights and independently assigned each RGB pixel location a 5% probability of black and a 5% probability of white. Neither the model nor blur was retrained or retuned; blur uses the validation-selected width for Gaussian SD 0.10. This is a distinct corruption and is not part of the Gaussian result table.")
     code("display(pd.read_csv(ROOT/'outputs/salt_pepper_summary.csv').round(4)); display(Image(data=(ROOT/'outputs/salt_pepper.png').read_bytes()))")
     md("## 8. Offline demo\nThe ZIP includes one small clean held-out sample and the best weights. This cell adds exactly the saved fixed noise, runs both methods, and asserts that all four arrays match the original run within numerical tolerance. It needs no CIFAR download or training.")
     code("""import torch
@@ -70,8 +71,14 @@ import matplotlib.pyplot as plt
 fig, axs = plt.subplots(1,4,figsize=(11,3))
 for ax,title,tensor in zip(axs,['Clean','Noisy','Gaussian blur','Autoencoder'],[clean,noisy,blur,auto]):
     ax.imshow(tensor[0].permute(1,2,0).detach().numpy()); ax.set_title(title); ax.axis('off')
-plt.tight_layout(); plt.show()""")
-    md(f"## 9. Interpretation, limits and references\nThis comparison is limited to a fixed CIFAR-10 subset, synthetic corruption, one compact architecture, and one blur grid. Per-image scores and the selected smallest Gaussian gain are available in `outputs/per_image_scores.csv`. The network beat tuned blur on every scored Gaussian test image at all three severities, but the frozen network lost to blur on the separate salt-and-pepper test. The model was not tested on real camera noise or larger images. These findings should not be generalized to other corruptions without testing.\n\n**Sources:** course Lecture 13, *Image Generation Models*, slides 40–42; Archer HW06 Problem 5 (prior course context, no model or results reused); [CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html) and [Krizhevsky (2009), *Learning Multiple Layers of Features from Tiny Images*](https://cave.cs.toronto.edu/kriz/learning-features-2009-TR.pdf); PyTorch and torchvision APIs; Wang et al., “Image quality assessment: from error visibility to structural similarity,” IEEE TIP 2004 (SSIM); scikit-image metric implementation. The project code and analysis were developed with AI assistance (OpenAI Codex) and should be reviewed and explained by the student.\n\n**Short video:** {short_url}  \n**Long video:** {long_url}")
+# Save explicitly because experiment.py uses the noninteractive Agg backend.
+from io import BytesIO
+fig.tight_layout()
+with BytesIO() as buffer:
+    fig.savefig(buffer, format='png', dpi=150, bbox_inches='tight')
+    plt.close(fig)
+    display(Image(data=buffer.getvalue(), format='png'))""")
+    md(f"## 9. Interpretation, limits and references\nThis comparison is limited to a fixed CIFAR-10 subset, synthetic corruption, one compact architecture, and one blur grid. Per-image scores and the selected smallest Gaussian gain are available in `outputs/per_image_scores.csv`. The network beat tuned blur on every scored Gaussian test image at all three severities, but the frozen network lost to blur on the separate salt-and-pepper test. The model was not tested on real camera noise or larger images. These findings should not be generalized to other corruptions without testing.\n\n**Sources:** course Lecture 13, *Image Generation Models*, slides 40–42; Archer HW06 Problem 5 (prior course context, no model or results reused); [CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html) and [Krizhevsky (2009), *Learning Multiple Layers of Features from Tiny Images*](https://cave.cs.toronto.edu/kriz/learning-features-2009-TR.pdf); PyTorch and torchvision APIs; Wang et al., “Image quality assessment: from error visibility to structural similarity,” IEEE TIP 2004 (SSIM); scikit-image metric implementation. I used OpenAI Codex to assist with implementation and analysis.\n\n**Short video:** {short_url}  \n**Long video:** {long_url}")
     nb.cells = cells
     nb.metadata = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                    "language_info": {"name": "python", "version": "3.10"}}
@@ -92,6 +99,8 @@ plt.tight_layout(); plt.show()""")
         path.mkdir(exist_ok=True)
         os.environ[name] = str(path)
     nb = NotebookClient(nb, timeout=600, kernel_name="denoising", resources={"metadata": {"path": str(root)}}).execute()
+    demo = next(cell for cell in nb.cells if cell.cell_type == "code" and "Offline demo matches saved run." in cell.source)
+    assert any(o.get("data", {}).get("image/png") for o in demo.outputs), "The offline demo must display its image."
     ipynb = output / "ImageDenoising_ArcherDenali.ipynb"
     nbf.write(nb, ipynb)
     exporter = HTMLExporter()

@@ -75,10 +75,10 @@ def abstract_paragraphs(config, s, p, short_url, long_url):
     a2, b2 = s(.20, "autoencoder"), s(.20, "blur")
     d1, d2 = p(.10), p(.20)
     all_won = all(float(p(level)["autoencoder_win_fraction"]) == 1.0 for level in (.05, .10, .20))
-    conclusion = "The network won on all scored Gaussian images; the separate salt-and-pepper test favored blur." if all_won else "The network's Gaussian gains varied by image; the separate salt-and-pepper test favored blur."
+    conclusion = "The network had higher PSNR than blur on every scored Gaussian image and the separate salt-and-pepper test favored blur." if all_won else "The network's Gaussian gains varied by image; the separate salt-and-pepper test favored blur."
     return [
         ("Problem and question", "Can a small neural network restore noisy natural images better than leaving them noisy or applying a tuned Gaussian blur? I tested this at three synthetic noise levels, with the same corrupted images and clean targets for every method."),
-        ("Data and method", f"The data are public 32×32 RGB CIFAR-10 images (https://www.cs.toronto.edu/~kriz/cifar.html), scaled to [0, 1]. I used {config['train_count']:,} training, {config['val_count']:,} validation and {config['test_count']:,} test images that the pilot models did not use, selected by fixed seeds. One compact convolutional residual autoencoder trained with fresh Gaussian noise at SD 0.05, 0.10 and 0.20. The best validation checkpoint was tested after blur widths were selected on validation data alone."),
+        ("Data and method", f"The data are public 32×32 RGB CIFAR-10 images (https://www.cs.toronto.edu/~kriz/cifar.html), scaled to [0, 1]. I used {config['train_count']:,} training, {config['val_count']:,} validation and {config['test_count']:,} test images. The final test set was separate from the images scored in pilot runs. I trained one compact residual convolutional autoencoder with fresh Gaussian noise at SD 0.05, 0.10 and 0.20. The best validation checkpoint was tested after blur widths were selected on validation data alone."),
         ("Measured results", f"At SD 0.10, mean PSNR was {float(n1['mean_psnr_db']):.2f} dB for the noisy input, {float(b1['mean_psnr_db']):.2f} dB for blur and {float(a1['mean_psnr_db']):.2f} dB for the autoencoder (n={config['test_count']:,}). The paired autoencoder–blur difference was {float(d1['mean_psnr_gain_vs_blur_db']):+.2f} dB (bootstrap 95% interval {float(d1['ci95_low_db']):+.2f} to {float(d1['ci95_high_db']):+.2f}). At SD 0.20, that difference was {float(d2['mean_psnr_gain_vs_blur_db']):+.2f} dB. {conclusion}"),
         ("Use, benefit and limits", "Denoising can make low-resolution photographs easier to inspect. The neural model learns a data-dependent correction, while Gaussian blur is simple and fast. This study uses synthetic Gaussian noise and a small CIFAR-10 subset; results do not establish performance on real camera noise. PSNR and SSIM summarize fidelity but do not guarantee visually faithful detail."),
         ("Working demo", "The ZIP contains compact weights and one held-out sample. Its offline demo reloads the weights, adds fixed noise, renders all methods, and checks the outputs against the saved experiment without retraining."),
@@ -109,8 +109,8 @@ def make_docs(output, config, s, p, short_url, long_url):
     doc.add_paragraph("I compare a learned denoiser with two practical baselines: the unchanged noisy image and Gaussian smoothing. A fair paired comparison uses the identical noisy tensor and clean target for all three methods at each level. This is a technology demonstration, not a clinical or production restoration claim.")
     doc.add_heading("2. Data, setup and exact commands", 1)
     doc.add_paragraph(f"Source: CIFAR-10 Python version, https://www.cs.toronto.edu/~kriz/cifar.html. The official archive MD5 is c58f30108f718f92721af3b95e74349a. Training uses {config['train_count']:,} images, validation {config['val_count']:,} from the 50,000-image training split, and testing {config['test_count']:,} from the official 10,000-image test split. {config['split_rule']}. Pixels are converted from uint8 RGB to float32/[0,1]. Labels are unused.")
-    doc.add_paragraph("On a machine with Python 3.10, create a virtual environment and install requirements.txt. Download the official CIFAR-10 Python archive into data/, check its MD5, and extract it in data/. From the extracted project root, run:")
-    for line in ["python3.10 -m venv .venv", ".venv/bin/python -m pip install -r requirements.txt", "mkdir -p data && curl -L -o data/cifar-10-python.tar.gz https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz", "md5sum data/cifar-10-python.tar.gz && tar -xzf data/cifar-10-python.tar.gz -C data", f".venv/bin/python experiment.py run --train-count {config['train_count']} --val-count {config['val_count']} --test-count {config['test_count']} --test-offset {config['test_offset']} --epochs {config['epochs']} --batch-size {config['batch_size']} --threads {config['threads']}", ".venv/bin/python experiment.py demo"]:
+    doc.add_paragraph("On a machine with Python 3.10, create a virtual environment and install requirements.txt. Download the official CIFAR-10 Python archive into data/, check its MD5, and extract it in data/. Run these commands from the extracted project root. Stop if the checksum fails.")
+    for line in ["python3.10 -m venv .venv", ".venv/bin/python -m pip install -r requirements.txt", "mkdir -p data && curl -L -o data/cifar-10-python.tar.gz https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz", "echo 'c58f30108f718f92721af3b95e74349a  data/cifar-10-python.tar.gz' | md5sum -c -", "tar -xzf data/cifar-10-python.tar.gz -C data", f".venv/bin/python experiment.py run --train-count {config['train_count']} --val-count {config['val_count']} --test-count {config['test_count']} --test-offset {config['test_offset']} --epochs {config['epochs']} --batch-size {config['batch_size']} --threads {config['threads']}", ".venv/bin/python generalization.py", ".venv/bin/python verify_results.py", ".venv/bin/python experiment.py demo"]:
         para = doc.add_paragraph(line); para.style = "No Spacing"
         for run in para.runs: run.font.name = "Consolas"; run.font.size = Pt(8)
     doc.add_paragraph(f"Tested here on CPU, {config['threads']} threads, PyTorch {config['torch_version']}, torchvision {config['torchvision_version']}, NumPy {config['numpy_version']} and scikit-image {config['skimage_version']}. End-to-end runtime: {config['total_seconds']:.1f} seconds. The data archive is excluded from the submission; the included sample and weights run offline.")
@@ -141,7 +141,7 @@ def make_docs(output, config, s, p, short_url, long_url):
     doc.add_paragraph("Figure 3. Fixed held-out images: clean, noisy, Gaussian blur and network output.", style="Caption")
     doc.add_paragraph("Run python experiment.py demo from the extracted ZIP. This loads the best weights and bundled held-out sample, adds fixed Gaussian noise, applies the selected blur and model, checks arrays against outputs/demo_expected.npz, and writes demo.png. It needs neither the full CIFAR-10 dataset nor retraining. The executed notebook repeats this check with visible output.")
     doc.add_heading("7. Separate salt-and-pepper generalization test", 1)
-    doc.add_paragraph(f"Only after the Gaussian experiment was fixed, I changed 10% of RGB pixel locations in the same held-out subset: 5% to black and 5% to white. Neither model weights nor blur width were retuned; blur uses the validation-selected Gaussian SD 0.10 width. Mean PSNR was {float(salt['corrupt']['mean_psnr_db']):.2f} dB for the corrupted input, {float(salt['gaussian_blur']['mean_psnr_db']):.2f} dB for blur and {float(salt['autoencoder']['mean_psnr_db']):.2f} dB for the autoencoder (n={config['test_count']:,}). This different-noise result is descriptive and separate from the Gaussian comparison.")
+    doc.add_paragraph(f"Only after the Gaussian experiment was fixed, I gave each pixel location in the same held-out subset a 5% probability of becoming black and a 5% probability of becoming white, across all RGB channels. Neither model weights nor blur width were retuned; blur uses the validation-selected Gaussian SD 0.10 width. Mean PSNR was {float(salt['corrupt']['mean_psnr_db']):.2f} dB for the corrupted input, {float(salt['gaussian_blur']['mean_psnr_db']):.2f} dB for blur and {float(salt['autoencoder']['mean_psnr_db']):.2f} dB for the autoencoder (n={config['test_count']:,}). This different-noise result is descriptive and separate from the Gaussian comparison.")
     doc.add_picture(str(ROOT / "outputs/salt_pepper.png"), width=Inches(5.8))
     doc.add_paragraph("Figure 4. Fixed salt-and-pepper corruption; weights and blur were unchanged.", style="Caption")
     doc.add_page_break()
@@ -168,8 +168,14 @@ def add_text(slide, text, left, top, width, height, size=20, bold=False, color=(
 
 def make_slides(output, config, s, p, short_url, long_url):
     with (ROOT / "outputs/salt_pepper_summary.csv").open() as f: salt = {r["method"]: r for r in csv.DictReader(f)}
-    prs = Presentation(str(ROOT / "FinalProject_PPT_Template_e89.pptx"))
-    # Preserve the course's title slide; discard only its two sample content slides.
+    # The original template is local. A fresh clone has the already formatted title in submission/.
+    template = next((f for f in (ROOT / "FinalProject_PPT_Template_e89.pptx",
+                                 ROOT / "sources" / "FinalProject_PPT_Template_e89.pptx",
+                                 ROOT / "submission" / f"{STEM}.pptx") if f.is_file()), None)
+    if template is None:
+        raise FileNotFoundError("Provide the course PowerPoint template or the committed presentation.")
+    prs = Presentation(str(template))
+    # Preserve the title slide and rebuild the remaining slides from the saved data.
     for sid in list(prs.slides._sldIdLst)[1:]:
         prs.part.drop_rel(sid.rId); prs.slides._sldIdLst.remove(sid)
     first = prs.slides[0]
@@ -343,8 +349,8 @@ The written requirements state Wednesday 16 December 2026 at 6:00 p.m. EST; the 
 """)
 
 
-def make_readme(config):
-    (ROOT/"README.md").write_text(f"""# Image Denoising — Denali Archer
+def make_readme(config, short_url, long_url):
+    readme = f"""# Image Denoising — Denali Archer
 
 CSCI E-89 Topic 72. The project compares a residual convolutional autoencoder, validation-tuned Gaussian blur, and untouched noisy input on CIFAR-10. The submitted notebook is executed from saved outputs; `experiment.py` reproduces training.
 
@@ -358,22 +364,31 @@ Download the official CIFAR-10 Python archive from https://www.cs.toronto.edu/~k
 
 Run: `python experiment.py run --train-count {config['train_count']} --val-count {config['val_count']} --test-count {config['test_count']} --test-offset {config['test_offset']} --epochs {config['epochs']} --batch-size {config['batch_size']} --threads {config['threads']}`.
 
+To regenerate the separate salt-and-pepper experiment after training, run `python generalization.py`. Both models use the same held-out subset. The network weights and blur setting stay fixed.
+
 The `data/` directory is deliberately excluded from the ZIP. Config, history, summary, paired intervals, per-image scores, weights, sample and figures are included. Exploratory pilot summaries and settings are under `outputs/exploratory/`; those first 2,000 selected official-test images are disjoint from the final held-out 2,000. Python, PyTorch, torchvision and Jupyter are used. Tested environment details are in `outputs/config.json`. The code was developed with AI assistance (OpenAI Codex) under student review.
 
 With the full CIFAR-10 archive extracted, `python verify_results.py` independently recomputes selected saved metrics and checks split separation. Its verified result is saved in `outputs/verification.json`.
 
 ## Video links
 
-Replace the placeholder links in the editable materials using the single build command in the original working folder: `python build_submission.py --short-url ACTUAL_SHORT_URL --long-url ACTUAL_LONG_URL`. This regenerates the notebook, HTML, Word files, slides and ZIP from saved results without retraining. Until both links are replaced, the package is **not ready for submission**.
-""")
-    (ROOT/"requirements.txt").write_text("torch==2.14.0\ntorchvision==0.29.0\nnumpy==2.2.6\nscikit-image==0.25.2\nmatplotlib==3.10.9\npandas==2.3.3\nnbformat==5.11.1\nnbclient==0.11.0\nnbconvert==7.17.1\nipykernel==7.3.0\npython-docx==1.2.0\npython-pptx==1.0.2\nPillow==12.3.0\n")
+- Short presentation — {short_url}
+- Full walkthrough — {long_url}
+"""
+    if "[" in short_url or "[" in long_url:
+        readme += ("\nThe package is a draft until both video links are replaced. "
+                   "To update them without retraining, run `python build_submission.py "
+                   "--short-url ACTUAL_SHORT_URL --long-url ACTUAL_LONG_URL` "
+                   "from the project root.\n")
+    return readme
 
 
-def package(output):
+def package(output, readme):
     archive=output/f"{STEM}.zip"
     with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        for name in ("experiment.py","generalization.py","verify_results.py","README.md","requirements.txt"):
+        for name in ("experiment.py","generalization.py","verify_results.py","requirements.txt"):
             z.write(ROOT/name,name)
+        z.writestr("README.md", readme)
         for sub in ("samples","outputs"):
             for path in sorted((ROOT/sub).rglob("*")):
                 if path.is_file(): z.write(path,path.relative_to(ROOT))
@@ -392,15 +407,19 @@ def main():
     args=ap.parse_args()
     output=Path(args.output_dir).resolve(); output.mkdir(parents=True,exist_ok=True)
     config,s,p=read_results()
+    readme = make_readme(config, args.short_url, args.long_url)
     if output == (ROOT / "submission").resolve():
-        make_readme(config)
-        make_prep(config,s,p)
+        (ROOT / "README.md").write_text(readme)
+        # Keep private rehearsal notes, which may have been edited since the first build.
+        if not (ROOT / "presentation").exists():
+            make_prep(config,s,p)
     build_notebook(ROOT,output,args.short_url,args.long_url)
     make_docs(output,config,s,p,args.short_url,args.long_url)
     count=make_slides(output,config,s,p,args.short_url,args.long_url)
-    archive=package(output)
+    archive=package(output, readme)
     print("Built",count,"slides; ZIP",archive,archive.stat().st_size,"bytes")
-    if "[" in args.short_url or "[" in args.long_url: print("PENDING: replace both YouTube URL placeholders before submission.")
+    if "[" in args.short_url or "[" in args.long_url:
+        print("PENDING: replace both YouTube URL placeholders before submission.")
 
 
 if __name__=="__main__": main()

@@ -12,10 +12,15 @@ Download the official CIFAR-10 Python archive from https://www.cs.toronto.edu/~k
 
 Run: `python experiment.py run --train-count 20000 --val-count 2000 --test-count 2000 --test-offset 2000 --epochs 25 --batch-size 128 --threads 6`.
 
+To regenerate the separate salt-and-pepper experiment after training, run `python generalization.py`. Both models use the same held-out subset. The network weights and blur setting stay fixed.
+
 The `data/` directory is deliberately excluded from the ZIP. Config, history, summary, paired intervals, per-image scores, weights, sample and figures are included. Exploratory pilot summaries and settings are under `outputs/exploratory/`; those first 2,000 selected official-test images are disjoint from the final held-out 2,000. Python, PyTorch, torchvision and Jupyter are used. Tested environment details are in `outputs/config.json`. The code was developed with AI assistance (OpenAI Codex) under student review.
 
 With the full CIFAR-10 archive extracted, `python verify_results.py` independently recomputes selected saved metrics and checks split separation. Its verified result is saved in `outputs/verification.json`.
 
 ## Video links
 
-Replace the placeholder links in the editable materials using the single build command in the original working folder: `python build_submission.py --short-url ACTUAL_SHORT_URL --long-url ACTUAL_LONG_URL`. This regenerates the notebook, HTML, Word files, slides and ZIP from saved results without retraining. Until both links are replaced, the package is **not ready for submission**.
+- Short presentation — [SHORT_YOUTUBE_URL]
+- Full walkthrough — [LONG_YOUTUBE_URL]
+
+The package is a draft until both video links are replaced. To update them without retraining, run `python build_submission.py --short-url ACTUAL_SHORT_URL --long-url ACTUAL_LONG_URL` from the project root.
