@@ -25,8 +25,8 @@ def document_text(path): return [p.text for p in Document(path).paragraphs if p.
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--dir",default="submission")
-    ap.add_argument("--short-url", default="[SHORT_YOUTUBE_URL]")
-    ap.add_argument("--long-url", default="[LONG_YOUTUBE_URL]")
+    ap.add_argument("--short-url", default="https://youtu.be/blfQabKkZI8")
+    ap.add_argument("--long-url", default="https://youtu.be/-H6un_-C8fw")
     args=ap.parse_args(); folder=Path(args.dir).resolve()
     actual={p.name for p in folder.iterdir() if p.is_file()}
     assert actual == EXPECTED, ("six separate files",actual ^ EXPECTED)

@@ -1,6 +1,6 @@
 # Image Denoising: Denali Archer
 
-CSCI E-89 Topic 72. I compared a small image denoising network with Gaussian blur and the unchanged noisy image on CIFAR-10. The notebook shows the results from my completed run. `experiment.py` contains the full training code.
+For CSCI E-89 Deep Learning, I compared a small image denoising network with Gaussian blur and the unchanged noisy image on CIFAR-10. The notebook shows the results from my completed run. `experiment.py` contains the full training code.
 
 ## Offline demo from the ZIP (no CIFAR-10 required)
 
@@ -20,7 +20,5 @@ With the full CIFAR-10 data in place, run `python verify_results.py` to check sa
 
 ## Video links
 
-- Short presentation: [SHORT_YOUTUBE_URL]
-- Full walkthrough: [LONG_YOUTUBE_URL]
-
-The package is a draft until both video links are replaced. To update them without retraining, run `python build_submission.py --short-url ACTUAL_SHORT_URL --long-url ACTUAL_LONG_URL` from the project root.
+- Short presentation: https://youtu.be/blfQabKkZI8
+- Full walkthrough: https://youtu.be/-H6un_-C8fw

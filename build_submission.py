@@ -351,7 +351,7 @@ The written requirements state Wednesday 16 December 2026 at 6:00 p.m. EST; the 
 def make_readme(config, short_url, long_url):
     readme = f"""# Image Denoising: Denali Archer
 
-CSCI E-89 Topic 72. I compared a small image denoising network with Gaussian blur and the unchanged noisy image on CIFAR-10. The notebook shows the results from my completed run. `experiment.py` contains the full training code.
+For CSCI E-89 Deep Learning, I compared a small image denoising network with Gaussian blur and the unchanged noisy image on CIFAR-10. The notebook shows the results from my completed run. `experiment.py` contains the full training code.
 
 ## Offline demo from the ZIP (no CIFAR-10 required)
 
@@ -400,8 +400,8 @@ def package(output, readme):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--short-url",default="[SHORT_YOUTUBE_URL]")
-    ap.add_argument("--long-url",default="[LONG_YOUTUBE_URL]")
+    ap.add_argument("--short-url",default="https://youtu.be/blfQabKkZI8")
+    ap.add_argument("--long-url",default="https://youtu.be/-H6un_-C8fw")
     ap.add_argument("--output-dir",default="submission")
     args=ap.parse_args()
     output=Path(args.output_dir).resolve(); output.mkdir(parents=True,exist_ok=True)
